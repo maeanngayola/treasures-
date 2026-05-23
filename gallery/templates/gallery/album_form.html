@@ -1,0 +1,24 @@
+{% extends 'gallery/base.html' %}
+{% block title %}{{ action }} Album{% endblock %}
+{% block content %}
+<div style="margin-bottom: 1rem;">
+    <a href="{% url 'album_list' %}" style="color:var(--muted); text-decoration:none; font-size:0.9rem;">← Back to Albums</a>
+</div>
+<div class="form-card">
+    <h1>{{ action }} Album</h1>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% endfor %}
+        <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+            <button type="submit" class="btn btn-primary">{{ action }} Album</button>
+            <a href="{% url 'album_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

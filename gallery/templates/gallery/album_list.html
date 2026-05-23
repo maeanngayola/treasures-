@@ -1,0 +1,80 @@
+{% extends 'gallery/base.html' %}
+{% block title %}All Albums{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>📸 Photo Albums</h1>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:0.25rem;">{{ paginator.count }} album{{ paginator.count|pluralize }} in the gallery</p>
+    </div>
+    <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+        <form method="get" class="search-bar">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search albums…">
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            {% if query %}<a href="{% url 'album_list' %}" class="btn btn-secondary btn-sm">Clear</a>{% endif %}
+        </form>
+        {% if user.is_authenticated %}
+        <a href="{% url 'album_create' %}" class="btn btn-primary">+ New Album</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if albums %}
+<div class="grid">
+    {% for album in albums %}
+    <div class="card">
+        <a href="{% url 'album_detail' album.pk %}">
+            {% if album.cover_photo %}
+            <img class="card-img" src="{{ album.cover_photo.image.url }}" alt="{{ album.title }}">
+            {% else %}
+            <div class="card-img-placeholder">🖼️</div>
+            {% endif %}
+        </a>
+        <div class="card-body">
+            <div class="card-title"><a href="{% url 'album_detail' album.pk %}">{{ album.title }}</a></div>
+            <div class="card-meta">
+                by <strong>{{ album.owner.username }}</strong> &middot;
+                <span class="badge">{{ album.photo_count }} photo{{ album.photo_count|pluralize }}</span> &middot;
+                {{ album.created_at|date:"M d, Y" }}
+            </div>
+            {% if album.description %}
+            <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.75rem;">{{ album.description|truncatewords:12 }}</p>
+            {% endif %}
+            <div class="card-actions">
+                <a href="{% url 'album_detail' album.pk %}" class="btn btn-outline btn-sm">View</a>
+                {% if user == album.owner or user.is_staff %}
+                <a href="{% url 'album_edit' album.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                <a href="{% url 'album_delete' album.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">&laquo; Prev</a>
+    {% endif %}
+    <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Next &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <div class="icon">📭</div>
+    <h2>{% if query %}No albums match "{{ query }}"{% else %}No albums yet{% endif %}</h2>
+    <p>{% if query %}Try a different search term.{% else %}Be the first to create a photo album!{% endif %}</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'album_create' %}" class="btn btn-primary">Create First Album</a>
+    {% else %}
+    <a href="{% url 'register' %}" class="btn btn-primary">Sign Up to Get Started</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

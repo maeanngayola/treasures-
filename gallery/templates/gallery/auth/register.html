@@ -1,0 +1,23 @@
+{% extends 'gallery/base.html' %}
+{% block title %}Create Account{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>🖼️ Create Account</h1>
+    <p style="color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Join PhotoVault to start organizing your photo albums.</p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            {% if field.help_text %}<p class="help-text">{{ field.help_text }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top: 0.5rem;">Create Account</button>
+    </form>
+    <p style="text-align:center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--muted);">
+        Already have an account? <a href="{% url 'login' %}" style="color: var(--primary);">Log in</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'gallery/base.html' %}
+{% block title %}{{ album.title }}{% endblock %}
+{% block content %}
+
+<div style="margin-bottom: 1rem;">
+    <a href="{% url 'album_list' %}" style="color:var(--muted); text-decoration:none; font-size:0.9rem;">← Back to Albums</a>
+</div>
+
+<div class="page-header">
+    <div>
+        <h1>{{ album.title }}</h1>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:0.25rem;">
+            by <strong>{{ album.owner.username }}</strong> &middot;
+            {{ photos.count }} photo{{ photos.count|pluralize }} &middot;
+            Created {{ album.created_at|date:"M d, Y" }}
+        </p>
+        {% if album.description %}<p style="margin-top:0.5rem; max-width:600px;">{{ album.description }}</p>{% endif %}
+    </div>
+    {% if is_owner %}
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a href="{% url 'photo_create' album.pk %}" class="btn btn-primary">+ Upload Photo</a>
+        <a href="{% url 'album_edit' album.pk %}" class="btn btn-secondary">Edit Album</a>
+        <a href="{% url 'album_delete' album.pk %}" class="btn btn-danger">Delete Album</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if photos %}
+<div class="photo-grid">
+    {% for photo in photos %}
+    <div class="photo-card">
+        <img src="{{ photo.image.url }}" alt="{{ photo.title }}" loading="lazy">
+        <div class="photo-info">
+            <div class="photo-title">{{ photo.title }}</div>
+            {% if photo.description %}<p style="font-size:0.8rem; color:var(--muted); margin-top:0.25rem;">{{ photo.description|truncatewords:10 }}</p>{% endif %}
+            <p style="font-size:0.75rem; color:var(--muted); margin-top:0.25rem;">{{ photo.uploaded_at|date:"M d, Y" }}</p>
+            {% if is_owner %}
+            <div class="photo-actions">
+                <a href="{% url 'photo_edit' photo.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                <a href="{% url 'photo_delete' photo.pk %}" class="btn btn-danger btn-sm">Delete</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="icon">🌄</div>
+    <h2>No photos yet</h2>
+    <p>This album is empty.</p>
+    {% if is_owner %}
+    <a href="{% url 'photo_create' album.pk %}" class="btn btn-primary">Upload First Photo</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

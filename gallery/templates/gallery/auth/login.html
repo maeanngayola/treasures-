@@ -1,0 +1,22 @@
+{% extends 'gallery/base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>👋 Welcome back</h1>
+    <p style="color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Sign in to manage your photo albums.</p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top: 0.5rem;">Sign In</button>
+    </form>
+    <p style="text-align:center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--muted);">
+        No account yet? <a href="{% url 'register' %}" style="color: var(--primary);">Sign up for free</a>
+    </p>
+</div>
+{% endblock %}
